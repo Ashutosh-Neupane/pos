@@ -44,7 +44,7 @@ const OrderItem = ({ order, setOrders }) => {
         <div className="flex items-center gap-3 mt-1">
           <button
             onClick={() => handleQuantityChange("minus")}
-            className="text-gray-600 hover:text-black text-2xl"
+            className="text-gray-600 hover:text-black text-2xl cursor-pointer"
             aria-label="Decrease quantity"
           >
             <FontAwesomeIcon icon={faCircleMinus} />
@@ -56,7 +56,7 @@ const OrderItem = ({ order, setOrders }) => {
 
           <button
             onClick={() => handleQuantityChange("plus")}
-            className="text-gray-600 hover:text-black text-2xl"
+            className="text-gray-600 cursor-pointer hover:text-black text-2xl"
             aria-label="Increase quantity"
           >
             <FontAwesomeIcon icon={faCirclePlus} />
@@ -67,7 +67,7 @@ const OrderItem = ({ order, setOrders }) => {
       <div className="flex flex-col items-center justify-center gap-1">
         <button
           onClick={() => handleQuantityChange("delete")}
-          className="text-red-400 hover:text-red-600 transition-colors duration-200"
+          className="text-red-400 hover:text-red-600 cursor-pointer transition-colors duration-200"
           aria-label="Delete item"
         >
           <FontAwesomeIcon icon={faTrashAlt} size="sm" />
