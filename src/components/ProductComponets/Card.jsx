@@ -72,7 +72,7 @@ const Card = ({ product, setOrders, orders }) => {
         <h6
           className="
             font-semibold text-sm sm:text-base text-gray-800 mb-1
-            overflow-hidden text-ellipsis line-clamp-2
+             line-clamp-2 overflow-clip text-ellipsis whitespace-nowrap
           "
           title={product.item_name} // Show full name on hover
         >

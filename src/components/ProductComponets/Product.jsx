@@ -23,13 +23,13 @@ const Product = ({ products, setOrders, orders }) => {
   };
 
   // Log statements for debugging (can be removed in production)
-  useEffect(() => {
-    console.log("Total Products:", products.length);
-    console.log("Items per Page:", itemsPerPage);
-    console.log("Total Pages (calculated):", totalPages);
-    console.log("Current Page:", currentPage);
-    console.log("Number of currentProducts:", currentProducts.length);
-  }, [products.length, itemsPerPage, totalPages, currentPage, currentProducts.length]);
+  // useEffect(() => {
+  //   console.log("Total Products:", products.length);
+  //   console.log("Items per Page:", itemsPerPage);
+  //   console.log("Total Pages (calculated):", totalPages);
+  //   console.log("Current Page:", currentPage);
+  //   console.log("Number of currentProducts:", currentProducts.length);
+  // }, [products.length, itemsPerPage, totalPages, currentPage, currentProducts.length]);
 
 
   return (
