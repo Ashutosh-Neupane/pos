@@ -111,8 +111,8 @@ const Coupons = ({ setusedCoupons, usedCoupons, setMessage }) => {
       <label
         // Apply conditional styling based on whether a coupon is applied
         className={`inline-flex items-center border border-gray-300 px-3 py-2 w-full relative
-                   hover:border-green-600 shadow-xs shadow-green-600 rounded-xl overflow-hidden
-                   ${isCouponApplied ? "bg-green-50 border-green-600 rounded-3xl" : ""}`}
+                   hover:border-blue-600 shadow-xs shadow-blue-600 rounded-xl overflow-hidden
+                   ${isCouponApplied ? "bg-blue-50 border-blue-600 rounded-3xl" : ""}`}
       >
         <input
           type="text"
@@ -138,7 +138,7 @@ const Coupons = ({ setusedCoupons, usedCoupons, setMessage }) => {
           <button
             type="button"
             onClick={handleRemoveCoupon} // Call the dedicated remove handler
-            className="absolute right-3 text-green-600 hover:text-green-800 cursor-pointer rounded-4xl focus:outline-none"
+            className="absolute right-3 text-blue-600 hover:text-blue-800 cursor-pointer rounded-4xl focus:outline-none"
             aria-label="Remove applied coupon"
           >
             <svg
@@ -161,7 +161,7 @@ const Coupons = ({ setusedCoupons, usedCoupons, setMessage }) => {
           <button
             type="button"
             onClick={handleCheckCoupon} // Call the main check handler
-            className="absolute right-3 text-gray-600 hover:text-green-600 cursor-pointer focus:outline-none"
+            className="absolute right-3 text-gray-600 hover:text-blue-600 cursor-pointer focus:outline-none"
             aria-label="Check coupon"
           >
             <svg

@@ -18,6 +18,10 @@ const CustomerSearch = ({ customer, setCustomer }) => {
   const [customerNumber2, setCustomerNumber2] = useState("");
   const [message, setMessage] = useState({ type: "", text: "" }); // Local messages for this component
   const searchInputRef = useRef(null); // Ref for the search input
+  const inputRefs = useRef({});
+  const [allowMultiplePayments, setAllowMultiplePayments] = useState(false);
+  const [selectedMethods, setSelectedMethods] = useState([]);
+  const [total, setTotal] = useState(0);
 
   const isValidNumber = (str) => /^[0-9]+$/.test(str.trim());
 
@@ -145,14 +149,25 @@ const CustomerSearch = ({ customer, setCustomer }) => {
     }
   };
 
+  const handleAmountChange = (methodName, newValue) => {
+    const parsedValue = parseFloat(newValue);
+    if (!isNaN(parsedValue)) {
+      const updatedMethods = selectedMethods.map((method) =>
+        method.name === methodName ? { ...method, amount: parsedValue } : method
+      );
+      setSelectedMethods(updatedMethods);
+      setTotal(updatedMethods.reduce((sum, method) => sum + method.amount, 0));
+    }
+  };
+
   return (
     <>
       {/* Local Toast Message (can be merged with global MessageAlert if preferred) */}
       {message.text && (
         <div
-          className={`fixed top-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg shadow-xl z-50 text-sm md:text-base
-            ${message.type === "error" ? "bg-red-500 text-white" : "bg-green-500 text-white"}
-          `}
+          className={`fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 p-4 rounded-lg shadow-lg flex items-center gap-3 transition-all duration-300 ${
+            message.type === "error" ? "bg-red-500 text-white" : "bg-blue-400 text-white"
+          }`}
         >
           {message.text}
         </div>
@@ -161,20 +176,20 @@ const CustomerSearch = ({ customer, setCustomer }) => {
       {/* Main Display: Selected Customer OR Search/Add Button */}
       {customer && customer.name && customer.name !== "Walk In Customer" ? ( // Check if a specific customer is selected
         <div
-          className="flex items-center justify-between bg-green-50 border border-green-200 rounded-full px-4 py-2 sm:px-5 sm:py-2.5
+          className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-full px-4 py-2 sm:px-5 sm:py-2.5
                      shadow-md w-full max-w-[300px] sm:max-w-xs md:max-w-sm mx-auto
-                     text-green-800 font-semibold text-sm sm:text-base animate-fade-in
+                     text-blue-800 font-semibold text-sm sm:text-base animate-fade-in
                      cursor-pointer" // Make the selected customer tag clickable
           onClick={handleOpenSearchModal} // Allows changing customer by clicking
         >
-          <FontAwesomeIcon icon={faUserTag} className="mr-2 text-green-700" />
+          <FontAwesomeIcon icon={faUserTag} className="mr-2 text-blue-600" />
           <span className="truncate flex-grow text-left">{customer.name}</span>
           <button
             onClick={(e) => {
               e.stopPropagation(); // Prevent modal from opening when clearing
               setCustomer({ name: "Walk In Customer", contact_numbers: [] });
             }}
-            className="ml-3 text-green-600 hover:text-green-800 transition-colors duration-200 focus:outline-none flex-shrink-0"
+            className="ml-3 text-blue-500 hover:text-blue-700 transition-colors duration-200 focus:outline-none flex-shrink-0"
             title="Clear customer selection"
             aria-label="Clear selected customer"
           >
@@ -186,14 +201,14 @@ const CustomerSearch = ({ customer, setCustomer }) => {
         <button
           onClick={handleOpenSearchModal}
           className="flex items-center justify-center bg-white border border-gray-300 rounded-full px-4 py-2 sm:px-5 sm:py-2.5
-                     shadow-sm hover:border-green-500 hover:ring-2 hover:ring-green-100 transition-all duration-200
+                     shadow-sm hover:border-blue-400 hover:ring-2 hover:ring-blue-100 transition-all duration-200
                      w-full max-w-[300px] sm:max-w-xs md:max-w-sm mx-auto
                      text-gray-700 text-sm sm:text-base font-medium"
           aria-label="Select or add customer"
         >
           <FontAwesomeIcon icon={faSearch} className="mr-2 text-gray-400" />
           <span className="flex-grow text-center">Select Customer</span>
-          <FontAwesomeIcon icon={faCirclePlus} className="ml-2 text-green-500" />
+          <FontAwesomeIcon icon={faCirclePlus} className="ml-2 text-blue-400" />
         </button>
       )}
 
@@ -219,7 +234,7 @@ const CustomerSearch = ({ customer, setCustomer }) => {
                 <h3 className="text-xl font-bold text-gray-800 mb-4 border-b pb-3 border-gray-100">
                   Search & Select Customer
                 </h3>
-                <div className="flex items-center border border-gray-300 rounded-full p-2.5 shadow-sm focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-100 transition-all duration-200 bg-white mb-4">
+                <div className="flex items-center border border-gray-300 rounded-full p-2.5 shadow-sm focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100 transition-all duration-200 bg-white mb-4">
                   <FontAwesomeIcon
                     icon={faSearch}
                     className="text-gray-400 ml-1 mr-2"
@@ -248,7 +263,7 @@ const CustomerSearch = ({ customer, setCustomer }) => {
                 <div className="mb-4">
                   <button
                     onClick={handleAddClick}
-                    className="w-full flex items-center justify-center py-2.5 px-4 rounded-lg bg-green-500 text-white font-medium hover:bg-green-600 transition-colors duration-200 shadow-md text-base"
+                    className="w-full flex items-center justify-center py-2.5 px-4 rounded-lg bg-blue-400 text-white font-medium hover:bg-blue-500 transition-colors duration-200 shadow-md text-base"
                   >
                     <FontAwesomeIcon icon={faCirclePlus} className="mr-2" />
                     Add New Customer
@@ -260,7 +275,7 @@ const CustomerSearch = ({ customer, setCustomer }) => {
                     {filteredCustomers.map((custItem) => (
                       <li
                         key={custItem.id || custItem.name}
-                        className="p-3.5 cursor-pointer hover:bg-green-50 transition-colors duration-150 ease-in-out border-b border-gray-100 last:border-b-0 flex items-center"
+                        className="p-3.5 cursor-pointer hover:bg-blue-50 transition-colors duration-150 ease-in-out border-b border-gray-100 last:border-b-0 flex items-center"
                         onClick={() => {
                           setCustomer(custItem);
                           handleCloseSearchModal();
@@ -279,7 +294,7 @@ const CustomerSearch = ({ customer, setCustomer }) => {
                         </div>
                         <FontAwesomeIcon
                           icon={faSearch}
-                          className="text-green-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ml-3"
+                          className="text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200 ml-3"
                         />
                       </li>
                     ))}
@@ -297,14 +312,6 @@ const CustomerSearch = ({ customer, setCustomer }) => {
               <form onSubmit={handleAddSubmit} className="flex flex-col h-full">
                 <h3 className="text-xl font-bold text-gray-800 mb-5 border-b pb-3 border-gray-100 flex justify-between items-center">
                   Add New Customer
-                  <button
-                    type="button"
-                    onClick={() => setShowAddForm(false)}
-                    className="text-gray-500 hover:text-gray-700 text-base"
-                    aria-label="Back to customer search"
-                  >
-                    <FontAwesomeIcon icon={faTimes} /> {/* Changed to X icon for consistency */}
-                  </button>
                 </h3>
                 <div className="mb-4">
                   <label
@@ -318,7 +325,7 @@ const CustomerSearch = ({ customer, setCustomer }) => {
                     type="text"
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg p-2.5 text-gray-800 focus:ring-green-500 focus:border-green-500 transition duration-150 ease-in-out placeholder-gray-400"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-200"
                     placeholder="Enter customer's full name"
                     required
                   />
@@ -335,7 +342,7 @@ const CustomerSearch = ({ customer, setCustomer }) => {
                     type="tel"
                     value={customerNumber}
                     onChange={(e) => setCustomerNumber(e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg p-2.5 text-gray-800 focus:ring-green-500 focus:border-green-500 transition duration-150 ease-in-out placeholder-gray-400"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-200"
                     placeholder="e.g., 98XXXXXXXX"
                     required
                   />
@@ -352,7 +359,7 @@ const CustomerSearch = ({ customer, setCustomer }) => {
                     type="tel"
                     value={customerNumber2}
                     onChange={(e) => setCustomerNumber2(e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg p-2.5 text-gray-800 focus:ring-green-500 focus:border-green-500 transition duration-150 ease-in-out placeholder-gray-400"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-200"
                     placeholder="e.g., 98XXXXXXXX"
                   />
                 </div>
@@ -360,13 +367,13 @@ const CustomerSearch = ({ customer, setCustomer }) => {
                   <button
                     type="button"
                     onClick={() => setShowAddForm(false)}
-                    className="px-4 py-2.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 active:bg-gray-100 transition-colors duration-200 text-sm font-medium"
+                    className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2.5 rounded-lg bg-green-600 text-white hover:bg-green-700 active:bg-green-800 transition-colors duration-200 text-sm font-medium shadow-sm"
+                    className="w-full px-4 py-2 bg-blue-400 text-white hover:bg-blue-500 rounded-md transition-colors"
                   >
                     Add Customer
                   </button>

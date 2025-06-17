@@ -31,50 +31,50 @@ const OrderItem = ({ order, setOrders }) => {
   };
 
   return (
-    <div className="flex items-center justify-between p-3 border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-shadow bg-white">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-2 border border-gray-200 rounded-xl shadow bg-white transition-all duration-200">
+      {/* Image */}
       <img
         src={img}
         alt={name}
-        className="w-16 h-16 object-cover rounded-md border"
+        className="w-14 h-14 sm:w-12 sm:h-12 object-cover rounded-md border"
       />
 
-      <div className="flex-1 ml-4 flex flex-col justify-between">
-        <h3 className="font-semibold text-base text-gray-800">{name}</h3>
-
-        <div className="flex items-center gap-3 mt-1">
-          <button
-            onClick={() => handleQuantityChange("minus")}
-            className="text-gray-600 hover:text-black text-2xl cursor-pointer"
-            aria-label="Decrease quantity"
-          >
-            <FontAwesomeIcon icon={faCircleMinus} />
-          </button>
-
-          <span className="w-8 text-center font-semibold text-base">
-            {quantity}
-          </span>
-
-          <button
-            onClick={() => handleQuantityChange("plus")}
-            className="text-gray-600 cursor-pointer hover:text-black text-2xl"
-            aria-label="Increase quantity"
-          >
-            <FontAwesomeIcon icon={faCirclePlus} />
-          </button>
+      {/* Content */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between flex-1 w-full gap-2 sm:gap-4">
+        <div className="flex flex-col sm:flex-1">
+          <h3 className="font-medium text-sm text-gray-800">{name}</h3>
+          <div className="flex items-center mt-1 gap-1">
+            <button
+              onClick={() => handleQuantityChange("minus")}
+              className="text-gray-600 hover:text-black text-lg cursor-pointer"
+              aria-label="Decrease quantity"
+            >
+              <FontAwesomeIcon icon={faCircleMinus} />
+            </button>
+            <span className="px-2 py-0.5 text-sm text-center font-medium bg-gray-100 rounded min-w-[28px]">
+              {quantity}
+            </span>
+            <button
+              onClick={() => handleQuantityChange("plus")}
+              className="text-gray-600 hover:text-black text-lg cursor-pointer"
+              aria-label="Increase quantity"
+            >
+              <FontAwesomeIcon icon={faCirclePlus} />
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div className="flex flex-col items-center justify-center gap-1">
-        <button
-          onClick={() => handleQuantityChange("delete")}
-          className="text-red-400 hover:text-red-600 cursor-pointer transition-colors duration-200"
-          aria-label="Delete item"
-        >
-          <FontAwesomeIcon icon={faTrashAlt} size="sm" />
-        </button>
-
-        <div className="text-sm font-semibold text-gray-700">
-          ${(price * quantity).toFixed(2)}
+        <div className="flex flex-col items-end justify-center gap-1">
+          <button
+            onClick={() => handleQuantityChange("delete")}
+            className="text-red-400 hover:text-red-600 text-sm cursor-pointer"
+            aria-label="Delete item"
+          >
+            <FontAwesomeIcon icon={faTrashAlt} />
+          </button>
+          <div className="text-sm font-semibold text-gray-700">
+            ${(price * quantity).toFixed(2)}
+          </div>
         </div>
       </div>
     </div>

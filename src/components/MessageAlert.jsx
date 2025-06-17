@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCheckCircle, faExclamationCircle } from "@fortawesome/free-solid-svg-icons";
 
 const MessageAlert = ({ message }) => {
   const [show, setShow] = useState(false);
@@ -15,12 +17,18 @@ const MessageAlert = ({ message }) => {
 
   return (
     <div
-      className={`fixed top-6 left-1/2 transform -translate-x-1/2 px-4 py-2 rounded-lg shadow-xl z-[9999] text-sm sm:text-base font-medium text-white transition-all duration-500 ease-in-out animate-slide-down ${
-        message.type === "error" ? "bg-red-600" : "bg-green-600"
+      className={`fixed top-10 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 p-4 rounded-lg shadow-lg flex items-center gap-3 transition-all duration-300 ${
+        message.type === "error"
+          ? "bg-red-100 border border-red-200 text-red-800"
+          : "bg-blue-100 border border-blue-200 text-blue-800"
       }`}
-      role="alert"
-      aria-live="polite"
     >
+      <FontAwesomeIcon
+        icon={message.type === "error" ? faExclamationCircle : faCheckCircle}
+        className={`text-xl ${
+          message.type === "error" ? "text-red-500" : "text-blue-500"
+        }`}
+      />
       {message.text}
     </div>
   );

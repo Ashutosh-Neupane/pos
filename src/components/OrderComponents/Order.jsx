@@ -1,5 +1,16 @@
-import { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faMinus,
+  faPlus,
+  faTrash,
+  faShoppingCart,
+  faDollar,
+  faPercent,
+} from "@fortawesome/free-solid-svg-icons";
 import OrderItem from "./OrderItem";
+
+const FALLBACK_IMAGE_URL = "https://hg.dndts.net/files/hglogo.png";
 
 const Order = ({
   orders,
@@ -10,141 +21,230 @@ const Order = ({
 }) => {
   const [discount, setDiscount] = useState(0);
   const [discountType, setDiscountType] = useState("flat");
+  const [isDiscountInputFocused, setIsDiscountInputFocused] = useState(false);
 
-  const hasOrders = orders && orders.length > 0;
+  const handleClearCart = () => {
+    setOrders([]);
+  };
 
+  // const handleIncreaseQuantity = (orderId) => {
+  //   setOrders((prevOrders) =>
+  //     prevOrders.map((order) =>
+  //       order.id === orderId
+  //         ? { ...order, quantity: (order.quantity || 0) + 1 }
+  //         : order
+  //     )
+  //   );
+  // };
+
+  // const handleDecreaseQuantity = (orderId) => {
+  //   setOrders((prevOrders) =>
+  //     prevOrders.map((order) => {
+  //       if (order.id === orderId) {
+  //         const newQuantity = Math.max((order.quantity || 0) - 1, 0);
+  //         if (newQuantity === 0) {
+  //           return null;
+  //         }
+  //         return { ...order, quantity: newQuantity };
+  //       }
+  //       return order;
+  //     }).filter(Boolean)
+  //   );
+  // };
+
+  // const handleRemoveItem = (orderId) => {
+  //   setOrders((prevOrders) =>
+  //     prevOrders.filter((order) => order.id !== orderId)
+  //   );
+  // };
+
+  // Calculate totals
   const subtotal = orders.reduce(
-    (total, order) => total + order.price * order.quantity,
+    (sum, item) => sum + item.price * (item.quantity || 0),
     0
   );
 
-  const percentDiscount = usedCoupons?.percentage_discount || 0;
-  const flatDiscount = usedCoupons?.amount_discount || 0;
+  // Coupon-based discounts
+  const couponPercentDiscount = usedCoupons?.percentage_discount || 0;
+  const couponFlatDiscount = usedCoupons?.amount_discount || 0;
+  const discountFromCouponPercent = (couponPercentDiscount / 100) * subtotal;
+  const totalCouponDiscount = discountFromCouponPercent + couponFlatDiscount;
 
-  const discountFromPercent = (percentDiscount / 100) * subtotal;
-  const totalDiscount = discountFromPercent + flatDiscount;
-
-  const couponActive = percentDiscount > 0 || flatDiscount > 0;
-
-  const calculatedManualDiscount =
+  // Manual discount calculation
+  const manualDiscountValue =
     discountType === "percent" ? (discount / 100) * subtotal : discount;
 
-  const finalTotal = couponActive
-    ? Math.max(subtotal - totalDiscount, 0)
-    : Math.max(subtotal - calculatedManualDiscount, 0);
+  // Total discount = manual + coupon
+  const totalDiscount = totalCouponDiscount + manualDiscountValue;
+
+  const finalTotal = Math.max(subtotal - totalDiscount, 0);
 
   useEffect(() => {
     setTotal(parseFloat(finalTotal.toFixed(2)));
   }, [finalTotal, setTotal]);
 
+  const handleDiscountInputFocus = () => setIsDiscountInputFocused(true);
+  const handleDiscountInputBlur = () => setIsDiscountInputFocused(false);
+
+  // Handler to accept only numbers and '.' in input
+  const handleDiscountChange = (e) => {
+    // Remove non-numeric and non-dot characters
+    const cleaned = e.target.value.replace(/[^\d.]/g, "");
+
+    // Allow only one dot
+    const dotCount = (cleaned.match(/\./g) || []).length;
+    if (dotCount > 1) return;
+
+    setDiscount(parseFloat(cleaned) || 0);
+  };
+
   return (
-    <section id="order" className="col-span-3  max-h-full flex flex-col gap-4">
-      {hasOrders ? (
-        <div
-          className={`flex flex-col gap-3 ${
-            orders.length > 3 ? "max-h-[18rem] overflow-y-auto pr-1" : ""
-          }`}
-        >
-          {orders.map((order, index) => (
-            <OrderItem key={index} order={order} setOrders={setOrders} />
+    <div className="flex flex-col h-full">
+      {/* Main Content Area - Scrollable */}
+      <div
+        className="flex-1 overflow-y-auto p-4 bg-gray-50"
+        style={{
+          maxHeight: `calc(100vh - ${
+            380 +
+            (totalCouponDiscount > 0 ? 20 : 0) +
+            (manualDiscountValue > 0 ? 20 : 0)
+          }px)`,
+        }}
+      >
+        {/* Order Items List */}
+        <div className="space-y-3">
+          {orders.map((order) => (
+            <OrderItem
+              key={order.orderId}
+              order={order}
+              setOrders={setOrders}
+            />
           ))}
         </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center h-full text-center text-gray-500 gap-4 py-20">
-          <img
-            src="/shopping-cart-icon.svg"
-            alt="Empty Cart"
-            className="w-16 h-16 opacity-70"
-          />
-          <p className="text-lg font-semibold">Your cart is empty.</p>
-        </div>
-      )}
 
-      {hasOrders && (
-        <div className="border border-dashed border-gray-300 p-4 rounded-xl flex flex-col gap-4 bg-gray-50">
-          {/* Subtotal */}
-          <div className="flex justify-between text-sm">
-            <span className="font-medium text-gray-700">Subtotal</span>
-            <span className="font-semibold text-gray-800">
-              ${subtotal.toFixed(2)}
+        {/* Empty State */}
+        {orders.length === 0 && (
+          <div className="flex flex-col items-center justify-center h-full text-gray-500 py-8">
+            <FontAwesomeIcon icon={faShoppingCart} className="text-4xl mb-3" />
+            <p className="text-lg">Your cart is empty</p>
+            <p className="text-sm">Add items to start your order</p>
+          </div>
+        )}
+      </div>
+
+      {/* Footer Section - Fixed at bottom */}
+      <div className="bg-white border-t p-3 shadow-md sticky bottom-0">
+        <div className="space-y-2">
+          {/* Coupon Display */}
+          <div className="bg-gray-50 rounded-lg p-2 mb-2 text-center">
+            <span
+              className={`font-medium ${
+                usedCoupons && usedCoupons.name
+                  ? "text-green-600"
+                  : "text-gray-500"
+              } truncate block`}
+            >
+              {usedCoupons && usedCoupons.name
+                ? usedCoupons.name
+                : "No Coupon Used"}
             </span>
           </div>
 
-          {/* Coupon Code Display */}
-          <div className="flex justify-between text-sm">
-            <span className="font-medium text-gray-700">Coupon</span>
-            <input
-              id="discountcoupon"
-              type="text"
-              value={usedCoupons?.name || ""}
-              readOnly
-              className="w-32 px-3 py-1.5 border block border-gray-300 rounded-md text-sm bg-gray-100 text-gray-600 focus:outline-none cursor-not-allowed"
-              placeholder="Coupon code"
-            />
+          {/* Subtotal */}
+          <div className="flex justify-between items-center pb-2">
+            <span className="text-gray-600">Subtotal:</span>
+            <span className="font-medium text-gray-800">
+              ₹{subtotal.toFixed(2)}
+            </span>
           </div>
 
-          {/* Discount Input or Display */}
-          <div className="flex justify-between items-center text-sm">
-            <label htmlFor="discount" className="font-medium text-gray-700">
-              Discount
-            </label>
-            <div className="flex gap-2 items-center ml-auto">
-              <input
-                id="discount"
-                type="number"
-                value={discount}
-                disabled={couponActive}
-                onChange={(e) => setDiscount(parseFloat(e.target.value) || 0)}
-                className={`w-20 px-2 py-1 border text-right border-gray-300 rounded-md text-sm ${
-                  couponActive
-                    ? "bg-gray-100 cursor-not-allowed"
-                    : "focus:outline-none focus:ring-2 focus:ring-blue-100"
-                }`}
-                min="0"
-              />
-              <select
-                value={discountType}
-                disabled={couponActive}
-                onChange={(e) => setDiscountType(e.target.value)}
-                className={`px-4 py-2 border border-gray-300 rounded-full bg-white text-sm shadow-md cursor-pointer appearance-none pr-8
-                  bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M2.5%204L6%207.5L9.5%204%22%20stroke%3D%22%236B7280%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[right_0.5rem_center]
-                  transition-all duration-200 ease-in-out ${
-                    couponActive ? "bg-gray-100 cursor-not-allowed" : ""
+          {/* Discount Section */}
+          <div className="border-t border-gray-100 pt-2">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="flex rounded-lg overflow-hidden border border-gray-200">
+                <button
+                  onClick={() => setDiscountType("flat")}
+                  className={`px-3 py-1.5 text-sm font-medium transition-colors ${
+                    discountType === "flat"
+                      ? "bg-blue-500 text-white"
+                      : "bg-gray-50 text-gray-600 hover:bg-gray-100"
                   }`}
-              >
-                <option value="flat">$</option>
-                <option value="percent">%</option>
-              </select>
+                >
+                  ₹
+                </button>
+                <button
+                  onClick={() => setDiscountType("percent")}
+                  className={`px-3 py-1.5 text-sm font-medium transition-colors ${
+                    discountType === "percent"
+                      ? "bg-blue-500 text-white"
+                      : "bg-gray-50 text-gray-600 hover:bg-gray-100"
+                  }`}
+                >
+                  %
+                </button>
+              </div>
+              <div className="relative flex-1">
+                <input
+                  type="text"
+                  value={discount}
+                  onChange={handleDiscountChange}
+                  onFocus={handleDiscountInputFocus}
+                  onBlur={handleDiscountInputBlur}
+                  placeholder="Add discount"
+                  className="w-full text-sm border rounded-lg px-3 py-1.5 pr-8 focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400"
+                />
+                <FontAwesomeIcon
+                  icon={discountType === "flat" ? faDollar : faPercent}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+                />
+              </div>
             </div>
           </div>
 
-          {/* Discount Breakdown (if coupon is applied) */}
-       
+          {/* Coupon Discount */}
+          {totalCouponDiscount > 0 && (
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-gray-600">Coupon Discount:</span>
+              <span className="font-medium text-green-600">
+                -₹{totalCouponDiscount.toFixed(2)}
+              </span>
+            </div>
+          )}
+
+          {/* Manual Discount */}
+          {manualDiscountValue > 0 && (
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-gray-600">Manual Discount:</span>
+              <span className="font-medium text-green-600">
+                -₹{manualDiscountValue.toFixed(2)}
+              </span>
+            </div>
+          )}
 
           {/* Total */}
-          <div className="flex justify-between text-base font-bold text-black border-t border-gray-200 pt-3">
-            <span>Total</span>
-            <span>${finalTotal.toFixed(2)}</span>
+          <div className="flex justify-between items-center text-lg font-semibold border-t border-gray-100 pt-2">
+            <span className="text-gray-800">Total:</span>
+            <span className="text-blue-600">₹{finalTotal.toFixed(2)}</span>
           </div>
 
-          {/* Buttons */}
-          <div className="flex gap-3 mt-2">
+          {/* Action Buttons */}
+          <div className="grid grid-cols-2 gap-2 pt-2">
             <button
-              className="w-1/2 bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
-              onClick={() => setOrders([])}
+              onClick={handleClearCart}
+              className="w-full px-3 py-2 hover:cursor-pointer text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors font-medium text-sm"
             >
-              Cancel
+              Clear Cart
             </button>
             <button
-              className="w-1/2 bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
               onClick={handleSendOrder}
+              className="w-full px-3 py-2 hover:cursor-pointer bg-blue-400 hover:bg-blue-500 text-white font-medium rounded-lg transition-colors text-sm"
             >
               Pay Now
             </button>
           </div>
         </div>
-      )}
-    </section>
+      </div>
+    </div>
   );
 };
 
