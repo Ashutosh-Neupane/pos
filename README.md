@@ -1,12 +1,54 @@
-# React + Vite
+# POS
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A point-of-sale screen in React that reads its products, customers and coupons from a Frappe/ERPNext site.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Product list with search
+- Order panel with quantities
+- Pick or create a customer
+- Coupon codes
+- Payment method and payment dialog
 
-## Expanding the ESLint configuration
+## Stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+React 19, Vite, Tailwind CSS 4
+
+## Run it locally
+
+You need Node.js 24 (see `.nvmrc`).
+
+```bash
+git clone https://github.com/Ashutosh-Neupane/pos.git
+cd pos
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173>.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run build` | Build for production into `dist/` |
+| `npm run preview` | Serve the production build |
+| `npm run lint` | Run ESLint |
+
+## Structure
+
+```
+src/
+├── pages/Menu.jsx                Main screen
+└── components/
+    ├── ProductComponets/         Product cards and search
+    ├── OrderComponents/          Current order
+    ├── Payment/                  Payment method and dialog
+    ├── Customer.jsx
+    └── Coupons.jsx
+```
+
+## Backend
+
+The API address (`https://hg.dndts.net`) is written directly in the components, so the screen needs that site to be reachable. To use another Frappe site, replace the address in `src/`.
